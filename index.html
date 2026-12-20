@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>搬完没 · 文件备份核对</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%232256DB%22%2F%3E%3Cpath%20d%3D%22M10%2020c0-3%202-5%205-5h11l6%206h17a5%205%200%200%201%205%205v18a5%205%200%200%201-5%205H15a5%205%200%200%201-5-5Z%22%20fill%3D%22%23D7E7FF%22%2F%3E%3Cpath%20d%3D%22M10%2030c0-3%202-5%205-5h34c3%200%205%202%205%205v14a5%205%200%200%201-5%205H15a5%205%200%200%201-5-5Z%22%20fill%3D%22%23FFF%22%2F%3E%3Cpath%20d%3D%22m23%2036%206.2%206L42%2030%22%20stroke%3D%22%230A967D%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#132643;--muted:#566a80;--line:#dce4f0;--blue:#2657db;--paper:#f4f7fb;--mint:#067865;--radius:20px;--shade:0 6px 20px rgba(26,48,88,.035),0 1px 2px rgba(33,67,107,.035)}
+html{font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0} h1,h2,h3,p{margin:0}p{color:var(--muted)}button,input{font:inherit;color:inherit}
+button{cursor:pointer;font-weight:600;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 3px #122d5310;padding:9px 17px;line-height:1.4}
+button:not(:disabled):hover{border-color:var(--blue);color:var(--blue);background:#f3f7ff}
+button:disabled{cursor:default;color:#8c99ad;background:#ecf0f6;box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid #72a5ff;outline-offset:3px}
+button.text{background:none;box-shadow:none;border:0;color:var(--muted);padding:7px 8px;font-size:14px;font-weight:500}
+.text:disabled{opacity:.48}.wrap{width:min(1110px,91%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.nav,.logo,.privacy,nav,.intro,.actions,.run,.paging,.heading,.searchline,footer,.bar,.buttons,.filters{display:flex;align-items:center}
+.nav,.intro,.run,.heading,.searchline,footer,.bar{justify-content:space-between}
+.nav{height:72px}.logo{gap:11px}.logo svg{width:36px;height:36px}.logo strong{font-size:22px;letter-spacing:.5px}
+.logo small{font-size:12px;padding:1px 8px;color:#3056a0;background:#edf3ff;border:1px solid #d8e3fc;border-radius:6px;font-weight:600}
+nav{gap:15px}.intro{padding:50px 0 27px;gap:20px}
+h1{font-size:clamp(29px,3.15vw,40px);font-weight:730;letter-spacing:-.85px;line-height:1.34}
+.intro p{margin-top:10px;font-size:16px}
+.privacy{gap:7px;color:var(--mint);font-size:14px;font-weight:600}
+.privacy svg{width:19px}.dot{padding:0 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;position:relative}
+.card,#report,.run{background:#fff;border-radius:var(--radius);box-shadow:var(--shade);border:1px solid var(--line)}
+.card{gap:0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;padding:22px 24px 26px;--accent:#255be3;--tint:#ebf2ff}
+.card.b{--accent:#087e6c;--tint:#dcf6ef}
+.card.ready{border-color:color-mix(in srgb,var(--accent),white 55%)}
+.bar{width:100%;gap:12px;font-size:15px;font-weight:600}
+.bar span{display:flex;gap:10px;align-items:center}.bar em{background:var(--tint);font-weight:750;color:var(--accent);font-size:14px;border-radius:7px;width:29px;text-align:center;line-height:28px;font-style:normal}
+.bar small{font-size:13px;font-weight:450;color:var(--muted)}
+.folder{width:175px;height:135px;display:block;flex-shrink:0;margin:5px auto 14px}
+.ready .folder{height:86px;margin:10px auto 4px}
+.card .name{text-align:center;line-height:1.4;max-width:96%;font-size:20px;overflow-wrap:anywhere}
+.card p{text-align:center;margin:7px 0 21px;font-size:14px;overflow-wrap:anywhere}
+.card .buttons{justify-content:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.card .choose{background:var(--tint);color:var(--accent);border-color:var(--tint);box-shadow:none}
+.card .choose:hover{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.card button:disabled{opacity:.45}
+.card .save{color:var(--blue);font-size:13px;border:0;box-shadow:none;padding:8px 8px 0}
+#swap{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;color:#526f95;box-shadow:0 4px 14px #35436c12}
+#swap svg{width:24px}
+.actions{gap:10px;flex-wrap:wrap}
+.run{margin-top:19px;padding:21px 26px;position:relative;gap:18px;overflow:hidden}
+.runtext{min-width:0;overflow-wrap:anywhere}
+#short{font-size:16px;font-weight:650}.light{font-size:13px;color:var(--muted);display:block;margin-top:4px}
+.run .actions{flex-shrink:0}
+.primary,.danger{background:var(--blue);color:white;font-size:16px;border-color:var(--blue);min-width:145px;padding:13px 20px;box-shadow:0 4px 10px #2956e822}
+.primary:disabled{background:#e2e9f5;border-color:#e2e9f5;color:#667e9e}.primary:not(:disabled):hover{background:#1544c3;color:white}
+.danger{background:white;color:#b13b35;border-color:#efafac;box-shadow:none}
+progress{appearance:none;border:0;position:absolute;bottom:0;left:0;height:5px;width:100%;background:#e6ecff;accent-color:var(--blue)}
+progress::-webkit-progress-bar{background:#e6ecff}progress::-webkit-progress-value{background:var(--blue)}
+#alert{padding:12px 18px;border-radius:12px;margin-top:15px;font-size:14px;color:#924316;background:#fff5e5;overflow-wrap:anywhere}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);padding:36px 6px 40px;gap:4.5%}
+article{display:flex;align-items:flex-start;gap:13px}article b{font-size:13px;letter-spacing:.4px;line-height:24px;font-variant-numeric:tabular-nums;color:#7189ac}
+article h3{font-size:15px;font-weight:650}article p{font-size:14px;margin-top:5px;line-height:1.7}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:14px 0 28px;gap:12px}footer button.text{font-size:13px}
+#report{margin:20px 0;padding:26px}
+h2{font-size:22px;line-height:1.4}h2:focus{outline:none}
+#caption{font-size:14px;margin-top:6px;max-width:625px}
+.heading{gap:12px;flex-wrap:wrap}.heading button{font-size:14px}
+.filters{gap:8px;flex-wrap:wrap;margin:22px 0 14px}
+.filters button{font-size:13px;padding:7px 11px;border-radius:9px;box-shadow:none;font-weight:500}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters b{font-variant-numeric:tabular-nums;font-size:15px;margin-left:8px}
+#search{background:#f7f9fb;border-radius:9px;border:1px solid var(--line);padding:9px 13px;font-size:14px;width:min(410px,70%)}
+.searchline{margin-bottom:12px;color:var(--muted)}
+.sheet{overflow-x:auto}table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:14px;text-align:left}
+th{background:var(--paper);color:#526683;font-weight:500}
+td,th{padding:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+td{white-space:pre-wrap;unicode-bidi:plaintext}
+td small{display:block;color:#ab4a06;padding-top:3px}
+th:first-child{width:121px}th:last-child{width:121px}
+td:last-child{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;white-space:nowrap;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600;color:#486486;background:#edf2f7}
+.missing,.error{color:#b3283e;background:#fff0f2}.changed{color:#924316;background:#fff2dc}.moved{color:#3554bd;background:#edf1ff}.same{color:#03755e;background:#ddf8ed}
+.paging{gap:14px;justify-content:flex-end;margin-top:18px;font-size:13px;color:var(--muted)}.paging button{padding:6px 13px}
+#empty{text-align:center;padding:40px 0}
+dialog{max-width:min(94vw,610px);max-height:86vh;border:1px solid var(--line);border-radius:20px;padding:30px;color:var(--ink);box-shadow:0 16px 65px #071b4140}
+dialog::backdrop{background:#0b224460}
+.close{float:right;font-size:23px;line-height:1;padding:5px 10px;height:37px}
+dialog h2{padding-right:35px;margin-bottom:12px}dialog h3{font-size:16px;margin-top:16px}dialog p{margin:7px 0;font-size:14px;line-height:1.75}dialog pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+dialog .actions{margin-top:17px}dialog #download{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:850px){.intro{padding:32px 0 24px}.intro p{font-size:14px}.privacy{display:none}.card{padding:18px 16px}.buttons button{font-size:14px;padding:9px 12px}.tips{gap:2.8%}.bar small{font-size:12px}.tips article{gap:8px}}
+@media(max-width:680px){
+html{font-size:14px}.nav{height:61px}.logo{gap:7px}.logo svg{width:31px;height:31px}.logo strong{font-size:19px}.logo small{font-size:11px;padding:1px 5px}nav{gap:5px}button.text{font-size:13px;padding:7px 4px}
+.intro{padding:23px 0 18px}.intro p{margin-top:6px}.pair,.tips{grid-template-columns:1fr;gap:14px}
+.card{align-items:stretch;padding:15px 17px 20px}.bar{font-size:14px}.bar em{font-size:12px;width:24px;line-height:24px}
+.folder,.ready .folder{position:absolute;left:11px;top:49px;width:82px;height:64px;margin:0}
+.card .name,.card p{padding-left:85px;text-align:left}.card .name{font-size:17px;margin-top:15px}.card p{font-size:13px;margin:3px 0 17px;min-height:22px}
+#swap{height:35px;width:35px;transform:translate(-50%,-50%) rotate(90deg)}
+#swap svg{width:20px}
+.run,.heading{align-items:stretch;flex-direction:column;gap:12px}
+.run{padding:18px;margin-top:15px}.run .actions{justify-content:flex-end}.run .primary,.run .danger{flex:1;padding:11px}
+.tips{padding:24px 4px}.tips article{gap:14px}.tips article p{margin:2px 0}
+#report{padding:18px 13px}h2{font-size:19px}.filters{margin:14px 0;gap:6px}.filters button{font-size:12px;padding:6px 8px}.filters b{font-size:13px}
+table{font-size:12px}th:first-child{width:75px}th:last-child{width:56px}td,th{padding:9px 3px}.tag{font-size:11px;padding:3px 5px}td:last-child{font-size:11px}
+dialog{padding:20px}footer,footer button.text{font-size:12px}
+}
+@media(max-width:360px){nav{gap:0}.logo small{display:none}.logo strong{font-size:17px}.bar small{font-size:11px}.card .name,.card p{padding-left:72px}.folder,.ready .folder{width:70px}}
+</style></head>
+<body><header><div class="wrap nav">
+<div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2256DB"/><path d="M10 20c0-3 2-5 5-5h11l6 6h17a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5Z" fill="#D7E7FF"/><path d="M10 30c0-3 2-5 5-5h34c3 0 5 2 5 5v14a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5Z" fill="#FFF"/><path d="m23 36 6.2 6L42 30" stroke="#0A967D" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>搬完没</strong><small>基础版</small></div>
+<nav><button class="text" id="example">试试样例</button><button class="text" id="help">使用说明</button></nav>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<div><h1>文件都拷过去了吗？</h1><p id="lead">选两个文件夹，逐个核对内容。改了文件名，也能找到对应的那一份。</p></div>
+<div class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M12 2.5 4 6v5c0 5 3.8 8.9 8 10.3 4.2-1.4 8-5.3 8-10.3V6z"/><path d="m8.4 11.8 2.5 2.5 4.8-5.3"/></svg><span>本机核对<span class="dot">·</span>只读文件</span></div>
+</section>
+<section class="pair" aria-label="选择核对目录">
+<article class="card a">
+ <div class="bar"><span><em>A</em>原始文件</span><small class="small"></small></div>
+ <svg class="folder" viewBox="0 0 184 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><linearGradient id="fronta" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#85bdff"/><stop offset=".34" stop-color="#397cfd"/><stop offset="1" stop-color="#214ec9"/></linearGradient>
+ <linearGradient id="papera" x2=".24" y2="1"><stop stop-color="white"/><stop offset=".85" stop-color="#d8e8ff"/></linearGradient>
+ <radialGradient id="shadowa"><stop stop-color="#214ec9" stop-opacity=".24"/><stop offset="1" stop-color="#214ec9" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="94" cy="120" rx="85" ry="12" fill="url(#shadowa)"/>
+ <path d="M28 46q0-10 10-10h31l12 9h61q10 0 10 10l-4 53q0 11-11 11H44q-11 0-11-11z" fill="#214ec9"/>
+ <g transform="rotate(-10 94 69)"><rect x="48" y="19" width="78" height="78" rx="7" fill="#d8e8ff" stroke="#85bdff"/></g>
+ <g transform="rotate(6 96 65)"><rect x="64" y="18" width="70" height="78" rx="7" fill="url(#papera)" stroke="#85bdff"/>
+ <path d="M77 32h19m-19 9h43m-43 9h34" stroke="#397cfd" stroke-width="3" opacity=".38" stroke-linecap="round"/></g>
+ <path d="M27 69q-1-9 9-9h36q5 0 9 4l4 3h65q10 0 8 10l-8 33q-2 10-13 10H46q-10 0-12-10z" fill="url(#fronta)"/>
+ <path d="M28 68q0-7 8-7h36q5 0 9 4l4 3h65q6 0 7 4" fill="none" stroke="white" stroke-opacity=".35" stroke-width="2"/>
+ <g fill="#fff"><rect x="80" y="83" rx="2" width="26" height="4"/><rect x="80" y="92" rx="2" width="16" height="4"/></g></svg>
+ <h2 class="name" dir="auto"></h2><p class="stats"></p>
+ <div class="buttons">
+ <button class="choose" aria-label="A 选择文件夹"></button><input type="file" class="files" multiple webkitdirectory hidden>
+
+ </div>
+ </article>
+<button id="swap" title="交换两边" aria-label="交换原始文件和备份文件"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4"/></svg></button>
+<article class="card b">
+ <div class="bar"><span><em>B</em>备份文件</span><small class="small"></small></div>
+ <svg class="folder" viewBox="0 0 184 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs><linearGradient id="frontb" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#87e8c5"/><stop offset=".34" stop-color="#22ba9a"/><stop offset="1" stop-color="#048577"/></linearGradient>
+ <linearGradient id="paperb" x2=".24" y2="1"><stop stop-color="white"/><stop offset=".85" stop-color="#d6f8ec"/></linearGradient>
+ <radialGradient id="shadowb"><stop stop-color="#048577" stop-opacity=".24"/><stop offset="1" stop-color="#048577" stop-opacity="0"/></radialGradient></defs>
+ <ellipse cx="94" cy="120" rx="85" ry="12" fill="url(#shadowb)"/>
+ <path d="M28 46q0-10 10-10h31l12 9h61q10 0 10 10l-4 53q0 11-11 11H44q-11 0-11-11z" fill="#048577"/>
+ <g transform="rotate(-10 94 69)"><rect x="48" y="19" width="78" height="78" rx="7" fill="#d6f8ec" stroke="#87e8c5"/></g>
+ <g transform="rotate(6 96 65)"><rect x="64" y="18" width="70" height="78" rx="7" fill="url(#paperb)" stroke="#87e8c5"/>
+ <path d="M77 32h19m-19 9h43m-43 9h34" stroke="#22ba9a" stroke-width="3" opacity=".38" stroke-linecap="round"/></g>
+ <path d="M27 69q-1-9 9-9h36q5 0 9 4l4 3h65q10 0 8 10l-8 33q-2 10-13 10H46q-10 0-12-10z" fill="url(#frontb)"/>
+ <path d="M28 68q0-7 8-7h36q5 0 9 4l4 3h65q6 0 7 4" fill="none" stroke="white" stroke-opacity=".35" stroke-width="2"/>
+ <path d="m81 90 8 8 18-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <h2 class="name" dir="auto"></h2><p class="stats"></p>
+ <div class="buttons">
+ <button class="choose" aria-label="B 选择文件夹"></button><input type="file" class="files" multiple webkitdirectory hidden>
+
+ </div>
+ </article>
+</section>
+<section class="run">
+<div class="runtext"><div id="short">等待选择两个文件夹</div>
+<span class="light" id="note">仅核对浏览器能读到的文件，空目录不计入。</span></div>
+<div class="actions"><button class="text" id="reset" disabled>清空</button><button id="start" class="primary" disabled>开始核对&nbsp; →</button><button class="danger" id="stop" hidden>停止</button></div>
+<progress id="progress" aria-label="读取进度" max="1" value="0" hidden></progress>
+</section>
+<p id="alert" role="alert" hidden></p>
+<section id="report" hidden aria-label="核对结果">
+<div class="heading"><div><h2 id="summary" tabindex="-1"></h2><p id="caption"></p></div>
+<div class="actions"><button id="export">导出全部 CSV</button></div></div>
+<div id="filters" class="filters" aria-label="筛选结果"></div>
+<div class="searchline"><input id="search" type="search" placeholder="搜索路径或文件名" aria-label="搜索路径或文件名"><small id="match"></small></div>
+<div class="sheet"><table><thead><tr><th>状态</th><th>原始位置</th><th>备份位置</th><th>大小</th></tr></thead><tbody id="items"></tbody></table></div>
+<p id="empty" hidden>没有符合条件的记录。</p>
+<div class="paging"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+<div id="hint" class="tips">
+<article><b>01</b><div><h3>同名也验内容</h3><p>逐块计算 SHA-256，识别同名、同大小但被改动的文件。</p></div></article>
+<article><b>02</b><div><h3>重复文件逐份数</h3><p>原来有两份，备份只有一份，会提示少了一份。</p></div></article>
+<article><b>03</b><div><h3>把差异带走</h3><p>按状态筛选、搜索路径，或把完整结果下载为 CSV 表格。</p></div></article>
+</div>
+<footer><span>搬完没 &nbsp;v1.0.0　·　Mouren</span><button id="license" class="text">开源组件许可</button></footer>
+</main>
+<dialog id="modal"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div id="detail"></div></dialog>
+<template id="guide"><h2>如何确认备份</h2>
+<p>推荐使用桌面 Chrome 或 Edge。需要时先把 NAS 共享目录挂载到电脑，再从系统文件框选目录。浏览器可能提示“上传文件”，此页只在本机读取，没有文件上传接口。</p>
+<h3>选择相同的层级</h3><p>例如原盘选“相册”，备份盘也选“相册”。两边的根目录名不参与比较。若看到大量“换了位置”，先确认是不是多选了一层。</p>
+<h3>如何读结果</h3><p>先匹配相同路径和相同字节内容，再在不同路径里按内容找副本，每个文件最多匹配一次。重复内容有多份时按路径顺序配对。“换了位置”只表示内容匹配，不追溯移动历史。路径区分大小写，不合并不同 Unicode 编码。</p>
+<p>“同路径有变”包含两端同路径但未能匹配的文件。存在交叉改名时，原位置被占用会另加标记。若有“未核实”，漏拷、多出的数量也可能受影响，先排查读盘错误。</p>
+<h3>核对边界</h3><p>保留原件。不要单凭此报告删文件。两边的内容相同也不能证明原件完好。网页无法确认两个目录是否来自不同磁盘，不能发现选择范围外、被系统或浏览器跳过的文件。不会比较空目录、权限、文件时间、扩展属性或实况照片的配对关系。核对时暂停写入，变更后重新选择文件夹。</p>
+<p>结果 CSV 和清单包含路径及内容指纹，请妥善保管。CSV 为便于表格软件查看做了公式转义。每侧上限 18 万个文件，建议大目录按年份拆分。关闭页面会清除本页选择。</p>
+</template>
+<template id="notices"><h2>开源组件许可</h2><pre>hash-wasm
+MIT License
+
+Copyright (c) 2020 Dani Biró
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Embedded C implementations might use other, similarly permissive licenses.
+Check the beginning of the files from the /src directory.
+
+Special thank you to the authors of original C algorithms:
+- Alexander Peslyak &lt;solar@openwall.com&gt;
+- Aleksey Kravchenko &lt;rhash.admin@gmail.com&gt;
+- Colin Percival
+- Stephan Brumme &lt;create@stephan-brumme.com&gt;
+- Steve Reid &lt;steve@edmweb.com&gt;
+- Samuel Neves &lt;sneves@dei.uc.pt&gt;
+- Solar Designer &lt;solar@openwall.com&gt;
+- Project Nayuki
+- ARM Limited
+- Yanbo Li dreamfly281@gmail.com, goldboar@163.comYanbo Li
+- Mark Adler
+- Yann Collet
+
+
+/* sha256.c - an implementation of SHA-256/224 hash functions
+ * based on FIPS 180-3 (Federal Information Processing Standart).
+ *
+ * Copyright (c) 2010, Aleksey Kravchenko &lt;rhash.admin@gmail.com&gt;
+ *
+ * Permission to use, copy, modify, and/or distribute this software for any
+ * purpose with or without fee is hereby granted.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+ * REGARD TO THIS SOFTWARE  INCLUDING ALL IMPLIED WARRANTIES OF  MERCHANTABILITY
+ * AND FITNESS.  IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+ * INDIRECT,  OR CONSEQUENTIAL DAMAGES  OR ANY DAMAGES WHATSOEVER RESULTING FROM
+ * LOSS OF USE,  DATA OR PROFITS,  WHETHER IN AN ACTION OF CONTRACT,  NEGLIGENCE
+ * OR OTHER TORTIOUS ACTION,  ARISING OUT OF  OR IN CONNECTION  WITH THE USE  OR
+ * PERFORMANCE OF THIS SOFTWARE.
+
+ * Modified for hash-wasm by Dani Biró
+ */</pre></template>
+<script>/*!
+ * hash-wasm (https://www.npmjs.com/package/hash-wasm)
+ * (c) Dani Biro
+ * @license MIT
+ */
+
+!function(A,I){"object"==typeof exports&&"undefined"!=typeof module?I(exports):"function"==typeof define&&define.amd?define(["exports"],I):I((A="undefined"!=typeof globalThis?globalThis:A||self).hashwasm=A.hashwasm||{})}(this,function(A){"use strict";var I,B={name:"sha256",data:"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",hash:"8ed695a3"};function g(A,I,B,g){return new(B||(B=Promise))(function(Q,E){function c(A){try{d(g.next(A))}catch(A){E(A)}}function i(A){try{d(g.throw(A))}catch(A){E(A)}}function d(A){var I;A.done?Q(A.value):(I=A.value,I instanceof B?I:new B(function(A){A(I)})).then(c,i)}d((g=g.apply(A,I||[])).next())})}"function"==typeof SuppressedError&&SuppressedError;class Q{constructor(){this.mutex=Promise.resolve()}lock(){let A=()=>{};return this.mutex=this.mutex.then(()=>new Promise(A)),new Promise(I=>{A=I})}dispatch(A){return g(this,void 0,void 0,function*(){const I=yield this.lock();try{return yield Promise.resolve(A())}finally{I()}})}}const E="undefined"!=typeof globalThis?globalThis:"undefined"!=typeof self?self:"undefined"!=typeof window?window:global,c=null!==(I=E.Buffer)&&void 0!==I?I:null,i=E.TextEncoder?new E.TextEncoder:null;function d(A,I){return(15&A)+(A>>6|A>>3&8)<<4|(15&I)+(I>>6|I>>3&8)}const n="a".charCodeAt(0)-10,o="0".charCodeAt(0);function a(A,I,B){let g=0;for(let Q=0;Q<B;Q++){let B=I[Q]>>>4;A[g++]=B>9?B+n:B+o,B=15&I[Q],A[g++]=B>9?B+n:B+o}return String.fromCharCode.apply(null,A)}const e=null!==c?A=>{if("string"==typeof A){const I=c.from(A,"utf8");return new Uint8Array(I.buffer,I.byteOffset,I.length)}if(c.isBuffer(A))return new Uint8Array(A.buffer,A.byteOffset,A.length);if(ArrayBuffer.isView(A))return new Uint8Array(A.buffer,A.byteOffset,A.byteLength);throw new Error("Invalid data type!")}:A=>{if("string"==typeof A)return i.encode(A);if(ArrayBuffer.isView(A))return new Uint8Array(A.buffer,A.byteOffset,A.byteLength);throw new Error("Invalid data type!")},C="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",t=new Uint8Array(256);for(let A=0;A<64;A++)t[C.charCodeAt(A)]=A;function y(A){const I=function(A){let I=Math.floor(.75*A.length);const B=A.length;return"="===A[B-1]&&(I-=1,"="===A[B-2]&&(I-=1)),I}(A),B=A.length,g=new Uint8Array(I);let Q=0;for(let I=0;I<B;I+=4){const B=t[A.charCodeAt(I)],E=t[A.charCodeAt(I+1)],c=t[A.charCodeAt(I+2)],i=t[A.charCodeAt(I+3)];g[Q]=B<<2|E>>4,Q+=1,g[Q]=(15&E)<<4|c>>2,Q+=1,g[Q]=(3&c)<<6|63&i,Q+=1}return g}const D=16384,z=new Q,N=new Map;function r(A,I){return g(this,void 0,void 0,function*(){let B=null,Q=null,E=!1;if("undefined"==typeof WebAssembly)throw new Error("WebAssembly is not supported in this environment!");const c=()=>new DataView(B.exports.memory.buffer).getUint32(B.exports.STATE_SIZE,!0),i=z.dispatch(()=>g(this,void 0,void 0,function*(){if(!N.has(A.name)){const I=y(A.data),B=WebAssembly.compile(I.buffer);N.set(A.name,B)}const I=yield N.get(A.name);B=yield WebAssembly.instantiate(I,{})})),n=(A=null)=>{E=!0,B.exports.Hash_Init(A)},o=A=>{if(!E)throw new Error("update() called before init()");(A=>{let I=0;for(;I<A.length;){const g=A.subarray(I,I+D);I+=g.length,Q.set(g),B.exports.Hash_Update(g.length)}})(e(A))},C=new Uint8Array(2*I),t=(A,g=null)=>{if(!E)throw new Error("digest() called before init()");return E=!1,B.exports.Hash_Final(g),"binary"===A?Q.slice(0,I):a(C,Q,I)},r=A=>"string"==typeof A?A.length<4096:A.byteLength<D;let F=r;switch(A.name){case"argon2":case"scrypt":F=()=>!0;break;case"blake2b":case"blake2s":F=(A,I)=>I<=512&&r(A);break;case"blake3":F=(A,I)=>0===I&&r(A);break;case"xxhash64":case"xxhash3":case"xxhash128":case"crc64":F=()=>!1}return yield(()=>g(this,void 0,void 0,function*(){B||(yield i);const A=B.exports.Hash_GetBuffer(),I=B.exports.memory.buffer;Q=new Uint8Array(I,A,D)}))(),{getMemory:()=>Q,writeMemory:(A,I=0)=>{Q.set(A,I)},getExports:()=>B.exports,setMemorySize:A=>{B.exports.Hash_SetMemorySize(A);const I=B.exports.Hash_GetBuffer(),g=B.exports.memory.buffer;Q=new Uint8Array(g,I,A)},init:n,update:o,digest:t,save:()=>{if(!E)throw new Error("save() can only be called after init() and before digest()");const I=B.exports.Hash_GetState(),g=c(),Q=B.exports.memory.buffer,i=new Uint8Array(Q,I,g),n=new Uint8Array(4+g);return function(A,I){const B=I.length>>1;for(let g=0;g<B;g++){const B=g<<1;A[g]=d(I.charCodeAt(B),I.charCodeAt(B+1))}}(n,A.hash),n.set(i,4),n},load:I=>{if(!(I instanceof Uint8Array))throw new Error("load() expects an Uint8Array generated by save()");const g=B.exports.Hash_GetState(),Q=c(),i=4+Q,n=B.exports.memory.buffer;if(I.length!==i)throw new Error(`Bad state length (expected ${i} bytes, got ${I.length})`);if(!function(A,I){if(A.length!==2*I.length)return!1;for(let B=0;B<I.length;B++){const g=B<<1;if(I[B]!==d(A.charCodeAt(g),A.charCodeAt(g+1)))return!1}return!0}(A.hash,I.subarray(0,4)))throw new Error("This state was written by an incompatible hash implementation");const o=I.subarray(4);new Uint8Array(n,g,Q).set(o),E=!0},calculate:(A,g=null,E=null)=>{if(!F(A,g))return n(g),o(A),t("hex",E);const c=e(A);return Q.set(c),B.exports.Hash_Calculate(c.length,g,E),a(C,Q,I)},hashLength:I}})}const F=new Q;let q=null;A.createSHA256=function(){return r(B,32).then(A=>{A.init(256);const I={init:()=>(A.init(256),I),update:B=>(A.update(B),I),digest:I=>A.digest(I),save:()=>A.save(),load:B=>(A.load(B),I),blockSize:64,digestSize:32};return I})},A.sha256=function(A){if(null===q)return function(A,I,B){return g(this,void 0,void 0,function*(){const g=yield A.lock(),Q=yield r(I,B);return g(),Q})}(F,B,32).then(I=>(q=I,q.calculate(A,256)));try{const I=q.calculate(A,256);return Promise.resolve(I)}catch(A){return Promise.reject(A)}}});
+</script>
+
+<script>'use strict';
+// 浏览器和本地单元测试共用同一套比对规则。
+const Bwm = (() => {
+  const LIMIT = 180000;
+  const labels = {missing:'漏拷',changed:'同路径有变',error:'未核实',moved:'换了位置',extra:'目标多出',same:'完全相同'};
+  function pathOK(p) {
+    return typeof p === 'string' && p.length > 0 && p.length <= 4096 &&
+      !p.includes('\\') && !p.includes('\0') && !/^[a-z]:/i.test(p) &&
+      p.split('/').every(k => k && k !== '.' && k !== '..') &&
+      (!p.isWellFormed || p.isWellFormed());
+  }
+  function validate(rows) {
+    if (!Array.isArray(rows) || !rows.length || rows.length > LIMIT)
+      throw Error('需包含 1 至 180,000 个文件，请按子目录分批处理。');
+    let total = 0;
+    const paths = new Set();
+    for (const r of rows) {
+      if (!r || !pathOK(r.p) || !Number.isSafeInteger(r.n) || r.n < 0 ||
+        !Number.isSafeInteger(total += r.n)) throw Error('路径或大小异常，请检查文件名和文件大小。');
+      if (paths.has(r.p)) throw Error('目录中有重复路径，无法可靠区分。');
+      paths.add(r.p);
+    }
+    for(const p of paths) {
+      let i = p.indexOf('/');
+      while (i !== -1) {
+        if (paths.has(p.slice(0,i))) throw Error('同一路径同时用作文件和文件夹。');
+        i = p.indexOf('/',i+1);
+      }
+    }
+    return total;
+  }
+  function source(name,rows,stamp='') {
+    const bytes = validate(rows);
+    rows.sort((a,b) => a.p < b.p ? -1 : a.p === b.p ? 0 : 1);
+    return {name,rows,bytes,stamp};
+  }
+  function local(files) {
+    const all = Array.from(files);
+    if (!all.length) throw Error('文件夹为空，或浏览器没有读到文件。');
+    const root = (all[0].webkitRelativePath || '').split('/')[0];
+    if (!root) throw Error('没有获得相对路径。请使用桌面版 Chrome 或 Edge 选择整个文件夹。');
+    const rows = all.map(f => {
+      if (!f.webkitRelativePath.startsWith(root+'/')) throw Error('请选择单个完整的文件夹。');
+      return {p:f.webkitRelativePath.slice(root.length+1),n:f.size,f};
+    });
+    return source(root,rows);
+  }
+  function compare(a,b) {
+    const count=Object.fromEntries(Object.keys(labels).map(k=>[k,0]));
+    const out=[],left=[],used=new Set(),targets=new Map(b.rows.map(r=>[r.p,r]));
+    function add(k,x,y,collision=false) {
+      if (y) used.add(y.p);
+      ++count[k];
+      out.push({k,x,y,collision});
+    }
+    // 一份副本只抵扣一次。优先一一锁定完全相同的路径，避免重名文件抢占。
+    for (const x of a.rows) {
+      const y=targets.get(x.p);
+      if (!x.h || (y && !y.h)) add('error',x,y);
+      else if (y && y.h===x.h && y.n===x.n) add('same',x,y);
+      else left.push(x);
+    }
+    const byHash=new Map(), key=r=>r.n+'-'+r.h;
+    for (const y of b.rows) {
+      if (used.has(y.p)) continue;
+      if (!y.h) {add('error',null,y);continue;}
+      const id=key(y);
+      if (!byHash.has(id)) byHash.set(id,{i:0,rows:[]});
+      byHash.get(id).rows.push(y);
+    }
+    const rest=[];
+    for (const x of left) {
+      const m=byHash.get(key(x));
+      if (m && m.i<m.rows.length) add('moved',x,m.rows[m.i++],targets.has(x.p));
+      else rest.push(x);
+    }
+    for (const x of rest) {
+      const y=targets.get(x.p);
+      if (y && !used.has(y.p)) add('changed',x,y,true);
+      else add('missing',x,null,!!y);
+    }
+    for (const y of b.rows) if (!used.has(y.p)) add('extra',null,y);
+    const rank = Object.keys(labels);
+    out.sort((x,y)=>rank.indexOf(x.k)-rank.indexOf(y.k));
+    return {out,count};
+  }
+  function cell(v) {
+    const s=String(v??'');
+    const protect=/^[\s\u0000-\u001f\ufeff]*[=+\-@＝＋－＠]|^[\r\t\n]/.test(s);
+    return '"'+(protect?"'":'')+s.replace(/"/g,'""')+'"';
+  }
+  function csv(out) {
+    const data=[['状态','原始相对路径','备份相对路径','原始字节数','备份字节数','原始 SHA-256','备份 SHA-256','备注']];
+    for(const {k,x,y,collision} of out) data.push([labels[k],x?.p,y?.p,x?.n,y?.n,x?.h,y?.h,
+      k==='error'?'文件未读完，重新选择目录再试':collision?'目标同路径有其他内容，请手动核对':'']);
+    return '\ufeff'+data.map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  }
+  return {LIMIT,labels,source,local,compare,cell,csv};
+})();
+if (typeof module !== 'undefined') module.exports=Bwm;
+
+
+(()=>{
+ const $=id=>document.getElementById(id), el=(tag,t='',cn='')=>{
+    const e=document.createElement(tag);e.textContent=t;if(cn)e.className=cn;return e;
+ };
+ const Ui = {
+   add(template) { $('detail').replaceChildren($(template).content.cloneNode(true));$('modal').showModal(); },
+   warn(t=''){ $('alert').hidden=!t;$('alert').textContent=t; },
+   status(t,n=''){ $('short').textContent=t;$('note').textContent=n; },
+   save(data,name,type) {
+     const url=URL.createObjectURL(new Blob([data],{type}));
+     const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),45000);
+   }
+ };
+ const size=n=>{
+    if (n<1024) return n+' B';
+    const i=Math.min(5,Math.floor(Math.log(n)/Math.log(1024)));
+    return (n/1024**i).toFixed(n/1024**i<10?2:1)+' '+['B','KiB','MiB','GiB','TiB','PiB'][i];
+ };
+ const fmt=n=>n.toLocaleString('zh-CN'), time=stamp=>new Date(stamp).toLocaleString('zh-CN',{hour12:false});
+ const mark=()=>new Date().toISOString().slice(0,19).replace(/[-:T]/g,'');
+ const sources=[null,null], cards=[...document.querySelectorAll('.card')], chunk=2*1024**2;
+ let result=null,busy=false,aborted=false,sample=false;
+ let view=[],filter='',page=0,perPage=80;
+ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+ const abortCheck=()=>{if(aborted)throw Error('操作已停止。本次没有写入或改动所选文件。');};
+ function clearReport(){
+   result=null;view=[];filter='';page=0;
+   $('items').replaceChildren();$('search').value='';$('filters').replaceChildren();
+   $('report').hidden=true;$('hint').hidden=false;
+ }
+ function sync(){
+   cards.forEach((card,i)=>{
+     const s=sources[i];
+     const get=k=>card.querySelector('.'+k);
+     get('name').textContent=s?s.name:i?'核对备份副本':'选择原始目录';
+     get('small').textContent=s?(s.stamp?'历史清单':sample?'演示文件':'已选文件夹'):(i?'拷贝到了哪里':'从哪里拷出');
+     get('stats').textContent=s?fmt(s.rows.length)+' 个文件 · '+size(s.bytes)+(s.stamp?' · '+time(s.stamp):''):(i?'例如移动硬盘或挂载的 NAS 目录':'例如电脑里的相册或项目文件夹');
+     get('choose').textContent=s?'重新选择':'选择文件夹';
+     card.classList.toggle('ready',!!s);
+     for (const btn of card.querySelectorAll('button')) btn.disabled=busy;
+     if(get('save')) get('save').hidden=!s || !!s.stamp;
+   });
+   $('reset').disabled=busy||!sources.some(Boolean);
+   $('swap').disabled=busy||!sources.some(Boolean);$('example').disabled=busy;
+   $('stop').hidden=!busy;$('start').hidden=busy;$('progress').hidden=!busy;
+   $('start').disabled=busy||!sources.every(Boolean);
+   $('start').textContent=result?'重新核对  →':'开始核对  →';
+   if ($('pack')) $('pack').disabled=busy;
+ }
+ function update(){
+   clearReport();sync();Ui.warn();
+   const has=sources.filter(Boolean).length;
+   if(!has) Ui.status('等待选择两个文件夹','仅核对浏览器能读到的文件，空目录不计入。');
+   else if(has<2) Ui.status(sources[0]?'再选一份备份':'再选一份原始文件','两侧选相同的目录层级，核对期间请暂停写入。');
+   else if(sample) Ui.status('样例已就绪 · 共 11 个小文件','下方会显示漏拷、改名和同名但内容不同的情况。');
+   else if(sources.some(s=>s.stamp)) Ui.status('将按清单生成时的内容核对','历史清单不能反映后续改动，请确认它的来源和生成时间。');
+   else Ui.status('已就绪 · 共需读取 '+size(sources[0].bytes+sources[1].bytes),'请确认两边是不同的目录，核对期间暂停写入。');
+ }
+ function setSide(i,s){
+   if(sample){sample=false;sources.fill(null);}
+   sources[i]=s;update();
+ }
+ function fail(e){Ui.warn(e instanceof Error?e.message:'无法读取，请重新选择。');}
+ function example(){
+   function data(name,arr) {return Bwm.source(name,arr.map(([p,t])=>{
+     const f=new File([t],p.split('/').pop());return {p,f,n:f.size};
+   }));}
+   sample=true;
+   sources[0]=data('相册与项目',[['旅途/海岸.jpg','example coast'],['旅途/海岸副本.jpg','example coast'],['春季/清晨.jpg','example morning'],['剪辑/片头.mp4','example clip'],['旅行记.txt','第一天'],['空白备注.txt','']]);
+   sources[1]=data('移动硬盘',[['旅途/海岸.jpg','example coast'],['按年份/晨光.jpg','example morning'],['旅行记.txt','第二天'],['空白备注.txt',''],['读我.txt','new file']]);
+   update();
+ }
+ $('example').onclick=example;
+ $('swap').onclick=()=>{sources.reverse();update();};
+ $('reset').onclick=()=>{sources.fill(null);sample=false;update();};
+ $('help').onclick=()=>Ui.add('guide');$('license').onclick=()=>Ui.add('notices');
+ $('stop').onclick=()=>{aborted=true;$('stop').disabled=true;Ui.status('正在停止','当前读取结束后会立即停止。');};
+ async function run(action) {
+   if (busy) return;
+   busy=true;aborted=false;$('progress').value=0;$('stop').disabled=false;sync();Ui.warn();
+   try {await action();}
+   catch(e) {Ui.status(aborted?'操作已停止':'操作没有完成','重新确认文件夹后可再试。');fail(e);}
+   finally {busy=false;sync();}
+ }
+ async function read(list,title) {
+   const dirs=list.filter(s=>!s.stamp), total=dirs.reduce((n,s)=>n+s.bytes,0), count=dirs.reduce((n,s)=>n+s.rows.length,0);
+   if (!dirs.length) return;
+   if (!globalThis.hashwasm || typeof WebAssembly==='undefined') throw Error('当前浏览器禁用了 WebAssembly。请使用新版 Chrome 或 Edge。');
+   Ui.status(title,'正在准备本机校验组件…');
+   let h;
+   try {h=await hashwasm.createSHA256();}catch{throw Error('校验组件未启动。请检查浏览器对 WebAssembly 的支持。');}
+   let done=0,seen=0,last=0;
+   async function show(p,force=false) {
+     abortCheck();
+     if(!force && performance.now()-last<110) return;
+     last=performance.now();
+     $('progress').value=(done+seen*4096)/(total+count*4096);
+     Ui.status(title+' · '+fmt(seen)+' / '+fmt(count)+' 个文件 · '+size(done)+' / '+size(total),p);
+     await tick();abortCheck();
+   }
+   for (const s of dirs) {
+     for (const r of s.rows) {
+       delete r.err;delete r.h;
+       h.init();abortCheck();
+       for (let off=0;off<r.n || !off;off+=chunk) {
+         const n=Math.min(chunk,r.n-off);
+         let buffer;
+         try {buffer=new Uint8Array(await r.f.slice(off,off+n).arrayBuffer());}
+         catch {r.err=true;break;}
+         if(buffer.byteLength!==n){r.err=true;break;}
+         h.update(buffer);done+=n;await show(r.p);
+       }
+       if (!r.err) r.h=h.digest('hex');
+       seen++;await show(r.p);
+     }
+   }
+   await show('正在整理匹配结果…',true);
+ }
+ const badge=(k)=>el('span',Bwm.labels[k],'tag '+k);
+ function draw(){
+   const pages=Math.max(1,Math.ceil(view.length/perPage));
+   $('page').textContent=(page+1)+' / '+fmt(pages);
+   $('match').textContent='共 '+fmt(view.length)+' 条';
+   $('prev').disabled=page===0;$('next').disabled=page>=pages-1;
+   $('empty').hidden=!!view.length;
+   const list=document.createDocumentFragment();
+   for (const {k,x,y,collision} of view.slice(page*perPage,page*perPage+perPage)) {
+     const tr=el('tr'),state=el('td'),left=el('td',x?.p??'—'),right=el('td',y?.p??'—');
+     state.append(badge(k));
+     if(collision && k!=='changed') left.append(el('small','原路径有其他内容'));
+     if(x?.err)left.append(el('small','读取失败'));
+     if(y?.err)right.append(el('small','读取失败'));
+     const n=x?.n??y.n;
+     const len=el('td',size(n)+((x && y && x.n!==y.n)?' → '+size(y.n):''));
+     tr.append(state,left,right,len);list.append(tr);
+   }
+   $('items').replaceChildren(list);
+ }
+ function refresh(){
+   if(!result)return;
+   const q=$('search').value.trim().toLowerCase();
+   view=result.out.filter(r=>(!filter || filter===r.k) &&
+     (!q || r.x?.p.toLowerCase().includes(q) || r.y?.p.toLowerCase().includes(q)));
+   for (const b of $('filters').children) b.setAttribute('aria-pressed',String(b.dataset.kind===filter));
+   page=0;draw();
+ }
+ $('search').oninput=refresh;
+ $('prev').onclick=()=>{if(page>0){--page;draw();}};
+ $('next').onclick=()=>{if((page+1)*perPage<view.length){++page;draw();}};
+ function finish(){
+   const c=result.count;
+   const count=c.missing+c.changed;
+   const tag=sample?'样例 · ':sources.some(s=>s.stamp)?'含清单 · ':'';
+   $('report').hidden=false;$('hint').hidden=true;
+   $('summary').textContent=tag+(c.error?'有 '+c.error+' 条未核实':count?fmt(count)+' 份原文件待核对':c.moved?'原文件内容均有匹配，部分路径不同':'原文件均在对应路径找到相同内容');
+   const stats=fmt(c.same)+' 份路径和内容都相同，'+fmt(c.moved)+' 份在其他位置找到，'+fmt(c.extra)+' 份只在目标里。';
+   $('caption').textContent=stats+(c.error?'有读取失败，差异数量可能受影响。':'仅限本次可读范围，请保留原件。');
+   for(const k of ['',...Object.keys(Bwm.labels)]) {
+     const btn=el('button',Bwm.labels[k]||'全部');btn.dataset.kind=k;
+     btn.append(el('b',fmt(k?c[k]:result.out.length)));
+     btn.onclick=()=>{filter=k;refresh();};$('filters').append(btn);
+   }
+   refresh();
+   Ui.status(tag+'核对完成 · '+time(new Date()),sources.some(s=>s.stamp)?'导入的清单未重新读取原盘，结果只代表记录时的内容。':'变更文件后请重新选择目录，确认范围后再处理差异。');
+   if(c.error) Ui.warn('有文件读取失败或读取中被修改。请重新选目录，检查磁盘连接和读取权限。');
+   if($('pack')) $('pack').hidden=!count||!!sources[0].stamp||!!c.error;
+   $('summary').focus({preventScroll:true});
+   if($('summary').getBoundingClientRect().bottom>window.innerHeight-80)
+     $('report').scrollIntoView({block:'start'});
+ }
+ $('start').onclick=()=>run(async()=>{
+   clearReport();await read(sources,'正在核对');abortCheck();result=Bwm.compare(...sources);finish();
+ });
+ $('export').onclick=()=>{if(!result)return;
+   Ui.save(Bwm.csv(result.out),'搬完没-'+(sample?'样例-':'')+mark()+'.csv','text/csv;charset=utf-8');
+   Ui.warn('下载已请求。报告含相对路径和内容指纹，请妥善保管。');
+ };
+ cards.forEach((card,i)=>{
+   const input=card.querySelector('.files');
+   card.querySelector('.choose').onclick=()=>{input.value='';input.click();};
+   input.onchange=()=>{try{setSide(i,Bwm.local(input.files));}catch(e){setSide(i,null);fail(e);}finally{input.value='';}};
+ });
+
+ update();
+})();
+</script>
+</body></html>
