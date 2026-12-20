@@ -1,5 +1,7 @@
 # 搬完没
 
+[English · Copy Tally](#english)　·　[Download the free English edition](https://github.com/holyeng/banwanmei/releases/download/v1.0.0/Copy-Tally-Free-1.0.0.zip)
+
 **原盘 6 个文件，备份 5 个，为什么漏拷了 2 份？** 样例里，移动硬盘上多了一份 `读我.txt`，却少了片头视频和一张照片的副本。搬完没在电脑上离线核对原盘和备份目录，按内容找出少拷的每一份。
 
 [免费下载基础版 ZIP](https://github.com/holyeng/banwanmei/releases/latest/download/banwanmei-1.0.0.zip)　·　[查看样例结果](docs/result.png)　·　[查看版本说明](https://github.com/holyeng/banwanmei/releases/latest)
@@ -70,4 +72,16 @@
 
 ### English
 
-Banwanmei compares two local or mounted folders by relative path, file size and full SHA-256. It accounts for duplicate copies individually and reports missing, moved, changed, extra and unreadable files. Unzip the [offline app](https://github.com/holyeng/banwanmei/releases/latest/download/banwanmei-1.0.0.zip) and open it in desktop Chrome or Edge. Chinese interface. Use A for the originals and B for the backup. The report only covers files provided by the browser. Keep the originals.
+**Copy Tally** is the English edition of 搬完没. Its sample has six original files and five backup files. Two are missing. The backup also contains an extra file, so a simple count hides the second gap.
+
+[Download Copy Tally Free for desktop Chrome or Edge](https://github.com/holyeng/banwanmei/releases/download/v1.0.0/Copy-Tally-Free-1.0.0.zip) · [See the sample report](docs/sample-en.png)
+
+1. Unzip the download and open `Copy-Tally-Free.html`. Click **Try sample**, then **Compare**. You can run it offline.
+2. Choose **Missing**. You should see `Edits/Intro.mp4` and `Trips/Coast copy.jpg`. Open **Changed** to see why `Journal.txt` also needs review.
+3. To check your own folders, select **Clear**, then choose the source folder on side A and the backup on side B. Select the same folder level on both sides. Export the CSV if you need a record.
+
+**Both drives connected at once?** The free edition compares files by relative path, size and SHA-256. It accounts for identical copies individually, including files that moved or changed names.
+
+**Only one port?** [Copy Tally Tools in English · one-time ¥9.90](https://xiaostarfire.com/creators/banwanmei/products/copy-tally-tools/?lang=en) can save a manifest on your computer before you switch drives. It can also collect missing and changed files into separate folders in a ZIP. Reconnect the source drive to create a ZIP. Extract it into an empty folder and inspect each file before copying.
+
+Only files the browser can read are covered. Empty directories, permissions and timestamps are outside the comparison. Paths are case-sensitive. Stored manifests record an earlier scan and contain no file data. Keep your originals and protect reports that contain private paths. The English free edition is also [available as a single HTML file](en/index.html) for inspection.
